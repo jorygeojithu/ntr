@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Noel Thomas Robin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c9410a;
+    --muted: #7a7060;
+    --line: rgba(14,14,14,0.12);
+    --shadow: 0 4px 40px rgba(0,0,0,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════════════════
+     LOGIN PAGE
+  ══════════════════════════════════════════════════ */
+  #login-page {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex;
+    background: var(--ink);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #login-page.hide {
+    opacity: 0;
+    transform: translateY(-30px);
+    pointer-events: none;
+  }
+
+  .login-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-left::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,65,10,0.25) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  .login-left::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,65,10,0.12) 0%, transparent 70%);
+    bottom: 50px; right: 80px;
+    pointer-events: none;
+  }
+
+  .login-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+
+  .login-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 300;
+    color: var(--paper);
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+
+  .login-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .login-desc {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.45);
+    line-height: 1.8;
+    max-width: 320px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s forwards;
+  }
+
+  .login-right {
+    width: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 3.5rem;
+    background: var(--paper);
+    position: relative;
+  }
+
+  .login-right-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.4s forwards;
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards;
+  }
+  .field:nth-child(2) { animation-delay: 0.5s; }
+  .field:nth-child(3) { animation-delay: 0.6s; }
+
+  .field label {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .field input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    padding: 0.6rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.25s;
+  }
+
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: rgba(14,14,14,0.3); }
+
+  #login-btn {
+    margin-top: 2rem;
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.15s;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.75s forwards;
+  }
+  #login-btn:hover { background: var(--accent); transform: translateY(-1px); }
+  #login-btn:active { transform: translateY(0); }
+
+  .login-hint {
+    margin-top: 1.2rem;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.9s forwards;
+  }
+
+  .login-error {
+    display: none;
+    font-size: 0.65rem;
+    color: var(--accent);
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════
+     PORTFOLIO PAGE
+  ══════════════════════════════════════════════════ */
+  #portfolio-page { position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 3.5rem;
+    background: rgba(245,240,232,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-logout {
+    background: none; border: 1px solid var(--line);
+    padding: 0.45rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-logout:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 3.5rem 5rem;
+    position: relative;
+  }
+
+  .hero-index {
+    position: absolute;
+    top: 50%; right: 3.5rem;
+    transform: translateY(-50%) rotate(90deg);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.1s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 9vw, 8.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.25s forwards;
+  }
+
+  .hero-name em { font-style: italic; color: var(--accent); }
+
+  .hero-bio {
+    max-width: 480px;
+    font-size: 0.75rem;
+    line-height: 2;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.55s forwards;
+    transition: gap 0.25s;
+  }
+  .hero-cta:hover { gap: 1.25rem; }
+  .hero-cta .arrow {
+    width: 40px; height: 1px;
+    background: var(--ink);
+    position: relative;
+  }
+  .hero-cta .arrow::after {
+    content: '';
+    position: absolute; right: 0; top: -3px;
+    width: 6px; height: 6px;
+    border-top: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+    transform: rotate(45deg);
+  }
+
+  .hero-rule {
+    position: absolute;
+    bottom: 0; left: 3.5rem; right: 3.5rem;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* SECTION COMMON */
+  section { padding: 7rem 3.5rem; }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ABOUT */
+  #about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .about-left .section-label { justify-content: flex-start; }
+  .about-left .section-label::after { max-width: 60px; }
+
+  .about-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+  }
+
+  .about-heading em { font-style: italic; color: var(--accent); }
+
+  .about-body {
+    font-size: 0.75rem;
+    line-height: 2.1;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-right { padding-top: 4rem; }
+
+  .skill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.7rem;
+  }
+
+  .skill-name { letter-spacing: 0.05em; }
+
+  .skill-bar {
+    width: 120px; height: 2px;
+    background: var(--line);
+    position: relative;
+  }
+
+  .skill-fill {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--accent);
+  }
+
+  /* WORK */
+  #work { background: var(--cream); }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-top: 0.5rem;
+  }
+
+  .work-card {
+    background: var(--cream);
+    padding: 2.5rem;
+    cursor: pointer;
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .work-card:hover { background: var(--paper); }
+
+  .work-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.35s;
+  }
+  .work-card:hover::before { width: 100%; }
+
+  .work-num {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 3rem;
+  }
+
+  .work-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .work-type {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+
+  .work-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.85;
+  }
+
+  .work-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    padding: 0.3rem 0.65rem;
+    color: var(--muted);
+  }
+
+  /* CONTACT */
+  #contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .contact-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-heading em { font-style: italic; color: var(--accent); }
+
+  .contact-sub {
+    font-size: 0.72rem;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .contact-form { display: flex; flex-direction: column; gap: 1.75rem; }
+
+  .contact-form .field { margin-bottom: 0; opacity: 1; animation: none; }
+
+  .contact-form textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    padding: 0.6rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+    transition: border-color 0.25s;
+    min-height: 80px;
+  }
+  .contact-form textarea:focus { border-color: var(--accent); }
+  .contact-form textarea::placeholder { color: rgba(14,14,14,0.3); }
+
+  .send-btn {
+    align-self: flex-start;
+    padding: 0.85rem 2.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.15s;
+  }
+  .send-btn:hover { background: var(--accent); transform: translateY(-1px); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3.5rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  /* AUTH TABS */
+  .auth-tabs {
+    display: flex;
+    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 2rem;
+  }
+  .auth-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 0.75rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .auth-tab::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5px; left: 0; right: 0;
+    height: 1.5px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+  }
+  .auth-tab.active { color: var(--ink); }
+  .auth-tab.active::after { transform: scaleX(1); }
+  .auth-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.15s;
+  }
+  .auth-btn:hover { background: var(--accent); transform: translateY(-1px); }
+  .auth-btn:active { transform: translateY(0); }
+  .link-text { text-decoration: underline; cursor: pointer; color: var(--ink); }
+  .link-text:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    #login-page { flex-direction: column; }
+    .login-left { padding: 3rem 2rem; flex: none; }
+    .login-right { width: 100%; padding: 2.5rem 2rem; }
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links a { display: none; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    #about, #contact { grid-template-columns: 1fr; gap: 2.5rem; }
+    .work-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN PAGE ══════════ -->
+<div id="login-page">
+  <div class="login-left">
+    <p class="login-eyebrow">Private Portfolio Access</p>
+    <h1 class="login-title">Noel Thomas<br><em>Robin</em></h1>
+    <p class="login-desc">A curated showcase of creative work, design experiments, and digital experiences. Access is exclusive.</p>
+  </div>
+
+  <div class="login-right">
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="form-signin">
+      <p class="login-right-label">Welcome back</p>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="si-username" placeholder="Enter username" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="si-password" placeholder="••••••••">
+      </div>
+      <p class="login-error" id="si-error"></p>
+      <button class="auth-btn" onclick="handleLogin()">Enter Portfolio →</button>
+      <p class="login-hint">No account? <span class="link-text" onclick="switchTab('signup')">Sign up</span></p>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="form-signup" style="display:none">
+      <p class="login-right-label">Create your account</p>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="su-name" placeholder="Jane Smith" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="su-username" placeholder="Choose a username" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="su-password" placeholder="Min. 6 characters">
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="su-confirm" placeholder="Repeat password">
+      </div>
+      <p class="login-error" id="su-error"></p>
+      <button class="auth-btn" onclick="handleSignup()">Create Account →</button>
+      <p class="login-hint">Have an account? <span class="link-text" onclick="switchTab('signin')">Sign in</span></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ PORTFOLIO PAGE ══════════ -->
+<div id="portfolio-page">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Noel Thomas <span>R.</span></div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+      <button class="nav-logout" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-index">01 — Introduction</p>
+    <p class="hero-eyebrow">Creative Director & Developer</p>
+    <h1 class="hero-name">Noel Thomas<br><em>Robin</em></h1>
+    <p class="hero-bio">Crafting digital experiences that sit at the intersection of art and technology. Based in New York — working worldwide.</p>
+    <a href="#work" class="hero-cta">View Selected Work <span class="arrow"></span></a>
+    <div class="hero-rule"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-left">
+      <p class="section-label">02 — About</p>
+      <h2 class="about-heading">Design with<br><em>intention</em></h2>
+      <p class="about-body">I'm a multidisciplinary creative with over 8 years of experience building products for startups and established studios alike. My approach bridges conceptual clarity with technical execution.</p>
+      <p class="about-body">When I'm not designing, I'm probably reading about philosophy, experimenting with generative art, or working on an independent music project.</p>
+    </div>
+    <div class="about-right">
+      <p class="section-label">Skills</p>
+      <div class="skill-row"><span class="skill-name">UI / UX Design</span><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div></div>
+      <div class="skill-row"><span class="skill-name">Frontend Development</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+      <div class="skill-row"><span class="skill-name">Motion & Animation</span><div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div></div>
+      <div class="skill-row"><span class="skill-name">Brand Identity</span><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div></div>
+      <div class="skill-row"><span class="skill-name">Creative Direction</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <p class="section-label">03 — Selected Work</p>
+    <div class="work-grid">
+
+      <div class="work-card">
+        <p class="work-num">001</p>
+        <h3 class="work-title">Lumina Studio</h3>
+        <p class="work-type">Brand Identity & Web</p>
+        <p class="work-desc">Complete visual identity for a photography studio in Copenhagen — logo, type system, and a full editorial website.</p>
+        <div class="work-tags"><span class="tag">Branding</span><span class="tag">Web</span><span class="tag">Print</span></div>
+      </div>
+
+      <div class="work-card">
+        <p class="work-num">002</p>
+        <h3 class="work-title">Sable Finance</h3>
+        <p class="work-type">Product Design</p>
+        <p class="work-desc">End-to-end UX design for a fintech platform serving independent investors. Reduced onboarding friction by 40%.</p>
+        <div class="work-tags"><span class="tag">UX</span><span class="tag">Fintech</span><span class="tag">Mobile</span></div>
+      </div>
+
+      <div class="work-card">
+        <p class="work-num">003</p>
+        <h3 class="work-title">Oren Food Lab</h3>
+        <p class="work-type">Digital Experience</p>
+        <p class="work-desc">Immersive web experience for an avant-garde restaurant, blending narrative, animation, and reservation flows.</p>
+        <div class="work-tags"><span class="tag">Animation</span><span class="tag">HTML/CSS</span></div>
+      </div>
+
+      <div class="work-card">
+        <p class="work-num">004</p>
+        <h3 class="work-title">Epoch Watches</h3>
+        <p class="work-type">E-Commerce Design</p>
+        <p class="work-desc">Luxury e-commerce redesign focused on product storytelling. Conversion increased 26% post-launch.</p>
+        <div class="work-tags"><span class="tag">E-Commerce</span><span class="tag">Luxury</span></div>
+      </div>
+
+      <div class="work-card">
+        <p class="work-num">005</p>
+        <h3 class="work-title">Atlas Typeface</h3>
+        <p class="work-type">Type Design</p>
+        <p class="work-desc">A variable grotesque typeface built for editorial use. 4 optical sizes, 2 axes, open-source release.</p>
+        <div class="work-tags"><span class="tag">Typography</span><span class="tag">Open Source</span></div>
+      </div>
+
+      <div class="work-card">
+        <p class="work-num">006</p>
+        <h3 class="work-title">Field Journal</h3>
+        <p class="work-type">App Design</p>
+        <p class="work-desc">A minimal journaling app for naturalists and explorers. Shipped on iOS with a 4.8★ rating at launch.</p>
+        <div class="work-tags"><span class="tag">iOS</span><span class="tag">Product</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div>
+      <p class="section-label">04 — Contact</p>
+      <h2 class="contact-heading">Let's build<br>something <em>remarkable</em></h2>
+      <p class="contact-sub">Available for select freelance projects and full-time opportunities. Always happy to connect and discuss ideas.</p>
+    </div>
+    <div class="contact-form">
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" placeholder="Jane Smith">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" placeholder="jane@example.com">
+      </div>
+      <div class="field">
+        <label>Message</label>
+        <textarea placeholder="Tell me about your project…"></textarea>
+      </div>
+      <button class="send-btn" onclick="alert('Message sent! I'll be in touch.')">Send Message →</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2024 Noel Thomas Robin — All rights reserved</span>
+    <span>New York, USA</span>
+  </footer>
+</div>
+
+<script>
+  // ── Storage helpers (in-memory fallback if localStorage unavailable) ──
+  let _store = {};
+  function storeGet(k) { try { return localStorage.getItem(k); } catch(e) { return _store[k] || null; } }
+  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch(e) { _store[k] = v; } }
+
+  function getUsers() {
+    try { return JSON.parse(storeGet('portfolio_users') || '{}'); } catch(e) { return {}; }
+  }
+  function saveUsers(u) { storeSet('portfolio_users', JSON.stringify(u)); }
+
+  // ── Tab switching ──
+  function switchTab(tab) {
+    const isSignin = tab === 'signin';
+    document.getElementById('form-signin').style.display = isSignin ? 'block' : 'none';
+    document.getElementById('form-signup').style.display = isSignin ? 'none' : 'block';
+    document.getElementById('tab-signin').classList.toggle('active', isSignin);
+    document.getElementById('tab-signup').classList.toggle('active', !isSignin);
+    document.getElementById('si-error').style.display = 'none';
+    document.getElementById('su-error').style.display = 'none';
+  }
+
+  // ── Sign Up ──
+  function handleSignup() {
+    const name    = document.getElementById('su-name').value.trim();
+    const user    = document.getElementById('su-username').value.trim();
+    const pass    = document.getElementById('su-password').value;
+    const confirm = document.getElementById('su-confirm').value;
+    const err     = document.getElementById('su-error');
+
+    if (!name || !user || !pass || !confirm) {
+      return showError(err, 'All fields are required.');
+    }
+    if (user.length < 3) {
+      return showError(err, 'Username must be at least 3 characters.');
+    }
+    if (pass.length < 6) {
+      return showError(err, 'Password must be at least 6 characters.');
+    }
+    if (pass !== confirm) {
+      return showError(err, 'Passwords do not match.');
+    }
+
+    const users = getUsers();
+    if (users[user.toLowerCase()]) {
+      return showError(err, 'Username already taken. Please choose another.');
+    }
+
+    users[user.toLowerCase()] = { name, password: pass };
+    saveUsers(users);
+
+    // Success — switch to sign in and prefill username
+    err.style.display = 'none';
+    switchTab('signin');
+    document.getElementById('si-username').value = user;
+    document.getElementById('si-password').value = '';
+    const siErr = document.getElementById('si-error');
+    siErr.style.color = '#2a7a2a';
+    siErr.textContent = 'Account created! You can now sign in.';
+    siErr.style.display = 'block';
+    setTimeout(() => { siErr.style.display = 'none'; siErr.style.color = ''; }, 3000);
+  }
+
+  // ── Sign In ──
+  function handleLogin() {
+    const user = document.getElementById('si-username').value.trim();
+    const pass = document.getElementById('si-password').value;
+    const err  = document.getElementById('si-error');
+
+    if (!user || !pass) {
+      return showError(err, 'Please enter your username and password.');
+    }
+
+    const users = getUsers();
+    const record = users[user.toLowerCase()];
+
+    if (!record || record.password !== pass) {
+      return showError(err, 'Incorrect username or password.');
+    }
+
+    err.style.display = 'none';
+    storeSet('portfolio_session', user.toLowerCase());
+    enterPortfolio();
+  }
+
+  function enterPortfolio() {
+    const lp = document.getElementById('login-page');
+    lp.classList.add('hide');
+    setTimeout(() => { lp.style.display = 'none'; }, 900);
+  }
+
+  // ── Logout ──
+  function handleLogout() {
+    storeSet('portfolio_session', '');
+    const lp = document.getElementById('login-page');
+    lp.style.display = 'flex';
+    requestAnimationFrame(() => lp.classList.remove('hide'));
+    document.getElementById('si-username').value = '';
+    document.getElementById('si-password').value = '';
+    switchTab('signin');
+  }
+
+  // ── Enter key support ──
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const lp = document.getElementById('login-page');
+    if (lp.classList.contains('hide') || lp.style.display === 'none') return;
+    if (document.getElementById('form-signin').style.display !== 'none') handleLogin();
+    else handleSignup();
+  });
+
+  // ── Utility ──
+  function showError(el, msg) {
+    el.style.color = '';
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // ── Auto-login if session exists ──
+  if (storeGet('portfolio_session')) enterPortfolio();
+</script>
+
+</body>
+</html>
